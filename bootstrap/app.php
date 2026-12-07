@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\BlockInDemo;
 use App\Http\Middleware\EnsureCurrentOrganization;
 use App\Http\Middleware\EnsureSubscribed;
 use Illuminate\Foundation\Application;
@@ -14,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [BlockInDemo::class]);
+
         $middleware->alias([
             'organization' => EnsureCurrentOrganization::class,
             'subscribed' => EnsureSubscribed::class,

@@ -1,4 +1,21 @@
 <x-layouts.guest title="Log in">
+    @if (config('demo.enabled'))
+        <div class="mb-6">
+            <p class="mb-2 text-sm font-medium">Try the demo as…</p>
+            <div class="grid gap-2">
+                @foreach (config('demo.personas') as $key => $persona)
+                    <form method="POST" action="{{ route('demo.login', $key) }}">
+                        @csrf
+                        <button type="submit" class="w-full rounded-md border border-zinc-300 px-3 py-2 text-left text-sm hover:border-zinc-900">
+                            <span class="font-medium">{{ $persona['name'] }}</span>
+                            <span class="block text-xs text-zinc-500">{{ $persona['blurb'] ?? ucfirst($persona['role']) }}</span>
+                        </button>
+                    </form>
+                @endforeach
+            </div>
+            <p class="mt-4 text-center text-xs text-zinc-500">or log in with an account</p>
+        </div>
+    @endif
     <form method="POST" action="{{ route('login') }}">
         @csrf
         <x-input name="email" label="Email" type="email" required autofocus autocomplete="username" />
