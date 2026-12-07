@@ -9,6 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full font-sans text-zinc-900 antialiased">
+    @include('partials.demo-banner')
     <div class="flex min-h-full">
         <aside class="w-56 shrink-0 bg-zinc-900 px-3 py-4 text-sm text-zinc-300">
             <a href="{{ route('admin.dashboard') }}" class="mb-6 block px-3 font-semibold text-white">{{ config('app.name') }} admin</a>

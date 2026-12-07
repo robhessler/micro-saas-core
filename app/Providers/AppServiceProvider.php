@@ -33,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->registerPermissions();
 
+        if (config('demo.enabled') && ! config('demo.allow_mail')) {
+            config(['mail.default' => 'log']);
+        }
+
         Gate::define('admin', fn (User $user) => $user->isAdmin());
 
         Blade::if('feature', fn (string $key) => Feature::active($key));

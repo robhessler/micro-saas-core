@@ -76,10 +76,11 @@ DB_CONNECTION=mysql DB_DATABASE=testing php artisan test   # against MySQL
 vendor/bin/pint           # code style
 ```
 
-## Roadmap
+## Demo mode
 
-1. Foundation: auth, Docker, CI
-2. Organizations, roles and audit log (see `config/saas.php` and `App\Enums\Role`)
-3. Billing module with a manual invoice driver and pluggable card gateways
-4. Admin area, email templates, jobs and health check
-5. Demo mode and deployment guide
+Set `DEMO_MODE=true` on a **separate** install to get one-click persona logins, a banner, sample data (`DemoSeeder`) and a wipe every `DEMO_RESET_MINUTES`. Password, email and 2FA changes are blocked, and email goes to the log. `php artisan demo:reset` refuses to run unless demo mode is on.
+
+## Docs
+
+- [Starting a new app from this foundation](docs/new-app.md): SaaS, internal and demo profiles.
+- [Deploying](docs/deploy.md): Docker Compose, a plain VPS, or shared hosting.

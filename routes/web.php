@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Billing\BillingController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Organizations\AuditLogController;
 use App\Http\Controllers\Organizations\InvitationController;
@@ -13,6 +14,10 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'welcome')->name('home');
 
 Route::get('/health', HealthController::class)->name('health');
+
+Route::post('/demo/login/{persona}', [DemoController::class, 'login'])
+    ->middleware(['guest', 'throttle:30,1'])
+    ->name('demo.login');
 
 Route::get('/invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
 
