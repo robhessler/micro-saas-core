@@ -9,6 +9,12 @@
     @livewireStyles
 </head>
 <body class="h-full font-sans text-zinc-900 antialiased">
+    @if (\App\Support\Impersonation::active())
+        <div class="flex items-center justify-center gap-3 bg-amber-100 px-4 py-2 text-sm text-amber-900">
+            You're signed in as {{ auth()->user()->email }}.
+            <form method="POST" action="{{ route('impersonation.stop') }}">@csrf <button type="submit" class="font-medium underline">Return to your account</button></form>
+        </div>
+    @endif
     <header class="border-b border-zinc-200 bg-white">
         <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
             <div class="flex items-center gap-6">
@@ -39,6 +45,9 @@
                 @endif
             </div>
             <div class="flex items-center gap-4 text-sm">
+                @can('admin')
+                    <a href="{{ route('admin.dashboard') }}" class="text-zinc-600 hover:text-zinc-900">Admin</a>
+                @endcan
                 <a href="{{ route('settings.profile') }}" class="text-zinc-600 hover:text-zinc-900">{{ auth()->user()->name }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

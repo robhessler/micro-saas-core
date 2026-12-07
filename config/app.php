@@ -54,6 +54,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Token that unlocks per-check details on GET /health.
+    'health_token' => env('HEALTH_TOKEN'),
+
+    // Days of database backups to keep (php artisan app:backup).
+    'backup_keep_days' => env('BACKUP_KEEP_DAYS', 14),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

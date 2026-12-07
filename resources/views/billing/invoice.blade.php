@@ -10,7 +10,7 @@
 <body class="bg-zinc-100 font-sans text-zinc-900 print:bg-white">
     <div class="mx-auto my-8 max-w-3xl print:my-0">
         <div class="mb-4 flex justify-between print:hidden">
-            <a href="{{ route('billing.show') }}" class="text-sm underline">← Back to billing</a>
+            <a href="{{ $backUrl ?? route('billing.show') }}" class="text-sm underline">← Back</a>
             <button onclick="window.print()" class="rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white">Print / save as PDF</button>
         </div>
         <div class="rounded-xl bg-white p-10 shadow-sm print:shadow-none">

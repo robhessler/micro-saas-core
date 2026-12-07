@@ -154,12 +154,7 @@ class Billing
                 'payment_reference' => $reference,
             ]);
 
-            $subscription = $invoice->subscription;
-
-            if ($subscription && in_array($subscription->status, [SubscriptionStatus::PastDue, SubscriptionStatus::Suspended], true)
-                && ! $subscription->invoices()->open()->exists()) {
-                $subscription->update(['status' => SubscriptionStatus::Active]);
-            }
+            $this->restoreIfSettled($invoice);
 
             Audit::log('billing.invoice_paid', $invoice, ['number' => $invoice->number, 'reference' => $reference], $invoice->organization);
         });
@@ -168,7 +163,21 @@ class Billing
     public function void(Invoice $invoice): void
     {
         $invoice->update(['status' => InvoiceStatus::Void]);
+        $this->restoreIfSettled($invoice);
         Audit::log('billing.invoice_voided', $invoice, ['number' => $invoice->number], $invoice->organization);
+    }
+
+    /**
+     * Reactivate an overdue or suspended subscription once nothing is owed.
+     */
+    private function restoreIfSettled(Invoice $invoice): void
+    {
+        $subscription = $invoice->subscription;
+
+        if ($subscription && in_array($subscription->status, [SubscriptionStatus::PastDue, SubscriptionStatus::Suspended], true)
+            && ! $subscription->invoices()->open()->exists()) {
+            $subscription->update(['status' => SubscriptionStatus::Active]);
+        }
     }
 
     /**

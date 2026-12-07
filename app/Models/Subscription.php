@@ -41,7 +41,7 @@ class Subscription extends Model
         return app(Billing::class)->plan($this->plan);
     }
 
-    public function valid(): bool
+    public function isValid(): bool
     {
         return in_array($this->status, SubscriptionStatus::valid(), true);
     }
