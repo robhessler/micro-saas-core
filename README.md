@@ -60,6 +60,14 @@ Route::middleware('subscribed')->...  // or 'subscribed:business'
 
 `php artisan billing:renew` runs hourly from the scheduler.
 
+## Admin and operations
+
+- `php artisan app:make-admin you@example.com` grants access to `/admin`: users, organizations, invoices (mark paid / void), feature flags, failed jobs, the global audit log, application logs and health checks. Admins can **sign in as** a user to see what they see. Both directions are audited.
+- **Feature flags:** `Feature::active('key')` or `@feature('key') … @endfeature`. Turn a flag on for everyone or for specific organizations in `/admin/features`.
+- **Health:** `GET /health` returns 200 or 503 for uptime monitors. It checks the database, cache, disk, scheduler heartbeat and queue backlog. Add `?token=HEALTH_TOKEN` for per-check detail.
+- **Backups:** `php artisan app:backup` writes a gzipped `mysqldump` to `storage/app/backups` and prunes files older than `BACKUP_KEEP_DAYS`. It runs nightly at 02:30. Copy that folder off the server (rsync, restic, etc.).
+- **Scheduler:** run `php artisan schedule:run` every minute from cron (Docker's `scheduler` container does this for you), plus one `php artisan queue:work` process.
+
 ## Tests
 
 ```bash

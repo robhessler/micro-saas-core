@@ -6,10 +6,12 @@ use App\Enums\Role;
 use App\Models\Organization;
 use App\Models\User;
 use App\Support\Audit;
+use App\Support\Feature;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -30,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerPermissions();
+
+        Gate::define('admin', fn (User $user) => $user->isAdmin());
+
+        Blade::if('feature', fn (string $key) => Feature::active($key));
         $this->registerAuditListeners();
     }
 

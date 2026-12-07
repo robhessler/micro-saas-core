@@ -32,6 +32,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'is_admin' => 'boolean',
         ];
     }
 
@@ -80,5 +81,14 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->setRelation('currentOrganization', $organization);
 
         return true;
+    }
+
+    /**
+     * Platform administrators can open /admin. This is separate from
+     * organization roles. Grant it with: php artisan app:make-admin you@example.com
+     */
+    public function isAdmin(): bool
+    {
+        return (bool) $this->is_admin;
     }
 }
