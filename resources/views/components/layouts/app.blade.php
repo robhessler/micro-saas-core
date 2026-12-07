@@ -34,6 +34,9 @@
                 @endisset
                 <a href="{{ route('dashboard') }}" @class(['text-sm', 'font-medium' => request()->routeIs('dashboard'), 'text-zinc-600' => ! request()->routeIs('dashboard')])>Dashboard</a>
                 <a href="{{ route('organizations.settings') }}" @class(['text-sm', 'font-medium' => request()->routeIs('organizations.*'), 'text-zinc-600' => ! request()->routeIs('organizations.*')])>Team</a>
+                @if (Route::has('billing.show') && isset($currentOrganization) && auth()->user()->can('billing.manage', $currentOrganization))
+                    <a href="{{ route('billing.show') }}" @class(['text-sm', 'font-medium' => request()->routeIs('billing.*'), 'text-zinc-600' => ! request()->routeIs('billing.*')])>Billing</a>
+                @endif
             </div>
             <div class="flex items-center gap-4 text-sm">
                 <a href="{{ route('settings.profile') }}" class="text-zinc-600 hover:text-zinc-900">{{ auth()->user()->name }}</a>
