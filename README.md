@@ -52,8 +52,8 @@ vendor/bin/pint           # code style
 
 ## Roadmap
 
-1. Foundation: auth, Docker, CI (this PR)
-2. Organizations, roles and audit log
+1. Foundation: auth, Docker, CI
+2. Organizations, roles and audit log (see `config/saas.php` and `App\Enums\Role`)
 3. Billing module with a manual invoice driver and pluggable card gateways
 4. Admin area, email templates, jobs and health check
 5. Demo mode and deployment guide

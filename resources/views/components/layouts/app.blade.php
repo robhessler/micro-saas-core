@@ -13,7 +13,27 @@
         <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
             <div class="flex items-center gap-6">
                 <a href="{{ route('dashboard') }}" class="font-semibold tracking-tight">{{ config('app.name') }}</a>
+                @isset($currentOrganization)
+                    <details class="relative">
+                        <summary class="cursor-pointer list-none rounded-md border border-zinc-200 px-2 py-1 text-sm">
+                            {{ $currentOrganization->name }} <span class="text-zinc-400">▾</span>
+                        </summary>
+                        <div class="absolute left-0 z-10 mt-1 w-64 rounded-md border border-zinc-200 bg-white p-1 text-sm shadow-lg">
+                            @foreach (auth()->user()->organizations()->orderBy('name')->get() as $organization)
+                                <form method="POST" action="{{ route('organizations.switch', $organization) }}">
+                                    @csrf
+                                    @method('PUT')
+                                    <button type="submit" @class(['block w-full rounded px-3 py-1.5 text-left hover:bg-zinc-100', 'font-medium' => $organization->is($currentOrganization)])>{{ $organization->name }}</button>
+                                </form>
+                            @endforeach
+                            <div class="my-1 border-t border-zinc-100"></div>
+                            <a href="{{ route('organizations.settings') }}" class="block rounded px-3 py-1.5 hover:bg-zinc-100">Organization settings</a>
+                            <a href="{{ route('organizations.create') }}" class="block rounded px-3 py-1.5 hover:bg-zinc-100">New organization</a>
+                        </div>
+                    </details>
+                @endisset
                 <a href="{{ route('dashboard') }}" @class(['text-sm', 'font-medium' => request()->routeIs('dashboard'), 'text-zinc-600' => ! request()->routeIs('dashboard')])>Dashboard</a>
+                <a href="{{ route('organizations.settings') }}" @class(['text-sm', 'font-medium' => request()->routeIs('organizations.*'), 'text-zinc-600' => ! request()->routeIs('organizations.*')])>Team</a>
             </div>
             <div class="flex items-center gap-4 text-sm">
                 <a href="{{ route('settings.profile') }}" class="text-zinc-600 hover:text-zinc-900">{{ auth()->user()->name }}</a>

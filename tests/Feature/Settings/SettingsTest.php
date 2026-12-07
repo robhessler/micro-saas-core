@@ -12,7 +12,7 @@ class SettingsTest extends TestCase
 
     public function test_profile_can_be_updated(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withOrganization()->create();
 
         $this->actingAs($user)->get('/settings/profile')->assertOk();
 
@@ -26,7 +26,7 @@ class SettingsTest extends TestCase
 
     public function test_security_page_requires_password_confirmation(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withOrganization()->create();
 
         $this->actingAs($user)->get('/settings/security')->assertRedirect('/user/confirm-password');
 
@@ -36,7 +36,7 @@ class SettingsTest extends TestCase
 
     public function test_password_can_be_updated(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withOrganization()->create();
 
         $this->actingAs($user)->put('/user/password', [
             'current_password' => 'password',
@@ -47,7 +47,7 @@ class SettingsTest extends TestCase
 
     public function test_two_factor_can_be_enabled(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withOrganization()->create();
 
         $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()])
             ->post('/user/two-factor-authentication')->assertSessionHasNoErrors();

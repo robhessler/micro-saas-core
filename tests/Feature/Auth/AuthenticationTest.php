@@ -69,7 +69,7 @@ class AuthenticationTest extends TestCase
 
     public function test_verified_users_see_dashboard(): void
     {
-        $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk();
+        $this->actingAs(User::factory()->withOrganization()->create())->get('/dashboard')->assertOk();
     }
 
     public function test_password_reset_screens_render(): void

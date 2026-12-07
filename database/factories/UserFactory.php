@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -31,6 +32,17 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Give the user an organization they own, set as their current one.
+     */
+    public function withOrganization(): static
+    {
+        return $this->afterCreating(function (User $user) {
+            $organization = Organization::factory()->for($user, 'owner')->create(['name' => $user->name."'s workspace", 'personal' => true]);
+            $user->switchOrganization($organization);
+        });
     }
 
     /**
