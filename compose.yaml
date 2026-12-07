@@ -1,0 +1,72 @@
+# Production-style stack: nginx + PHP-FPM + queue worker + scheduler + MySQL.
+# Usage: cp .env.example .env && edit it, then: docker compose up -d --build
+# Nothing here depends on a hosted service; it runs on any machine with Docker.
+
+x-app: &app
+  build:
+    context: .
+    target: app
+  image: micro-saas-core-app:latest
+  env_file: .env
+  environment:
+    DB_HOST: mysql
+  volumes:
+    - storage:/var/www/html/storage/app
+  depends_on:
+    mysql:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app
+    environment:
+      DB_HOST: mysql
+      CONTAINER_ROLE: app
+
+  queue:
+    <<: *app
+    environment:
+      DB_HOST: mysql
+      CONTAINER_ROLE: queue
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+
+  scheduler:
+    <<: *app
+    environment:
+      DB_HOST: mysql
+      CONTAINER_ROLE: scheduler
+    command: ["php", "artisan", "schedule:work"]
+
+  web:
+    build:
+      context: .
+      target: web
+    image: micro-saas-core-web:latest
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - storage:/var/www/html/storage/app:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-micro_saas}
+      MYSQL_USER: ${DB_USERNAME:-micro_saas}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  mysql:
+  storage:
