@@ -32,6 +32,15 @@ class InvitationController extends Controller
             throw ValidationException::withMessages(['email' => 'That person is already a member.'])->errorBag('invite');
         }
 
+        $limit = $organization->planLimit('members');
+        $pending = $organization->invitations()->where('email', '!=', $data['email'])->where('expires_at', '>', now())->count();
+
+        if ($limit !== null && $organization->members()->count() + $pending >= $limit) {
+            throw ValidationException::withMessages([
+                'email' => "Your plan allows {$limit} ".str('member')->plural($limit).'. Upgrade to invite more people.',
+            ])->errorBag('invite');
+        }
+
         $organization->invitations()->where('email', $data['email'])->delete();
 
         $invitation = $organization->invitations()->create([

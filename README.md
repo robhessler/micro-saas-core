@@ -42,6 +42,24 @@ docker compose up -d --build
 
 The app is served on `http://localhost:${APP_PORT:-8080}`. Migrations run automatically when the `app` container starts. The `queue` and `scheduler` containers run background jobs and scheduled tasks.
 
+## Billing
+
+Plans, subscriptions and invoices live in this app's database. How money is collected is a pluggable **gateway**:
+
+- `manual` (default) needs no outside service. Each period it issues an invoice and emails it. The customer pays by bank transfer, and you mark it paid with `php artisan billing:mark-paid INV-2026-000001 --reference=...` (an admin screen comes in a later PR). Unpaid invoices move the subscription to *past due*, then to *suspended* after `BILLING_GRACE_DAYS`.
+- Card processors: implement `App\Billing\Contracts\PaymentGateway`, register the class in `config/billing.php`, and set `BILLING_GATEWAY`. Webhooks arrive at `POST /billing/webhook/{gateway}`.
+
+Plans and their limits are defined in `config/billing.php`. In code:
+
+```php
+$organization->subscribed();          // any paid plan (always true when billing is off)
+$organization->subscribed('business');
+$organization->planLimit('members');  // null = unlimited
+Route::middleware('subscribed')->...  // or 'subscribed:business'
+```
+
+`php artisan billing:renew` runs hourly from the scheduler.
+
 ## Tests
 
 ```bash
